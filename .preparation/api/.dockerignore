@@ -1,0 +1,10 @@
+# Everything the build context does not need. node_modules in particular comes
+# from `bun ci` inside the image and must not be shipped from the host, where it
+# may hold binaries for a different CPU or libc.
+node_modules/
+.git/
+.env
+.env.*
+*.log
+Dockerfile
+.dockerignore

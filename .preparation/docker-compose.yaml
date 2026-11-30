@@ -1,0 +1,13 @@
+services:
+  app:
+    image: 10.0.0.2:5000/api:latest
+    networks:
+      - db_only_net
+    ports:
+      - "10.1.0.${GROUP}:3000:3000"
+
+networks:
+  db_only_net:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br-dbonly

@@ -1,0 +1,33 @@
+#!/bin/sh
+set -e
+
+if [ "$(id -u)" -ne 0 ]; then
+    echo "Run this script as root." >&2
+    exit 1
+fi
+
+printf "Enter group ID: "
+read -r group_id </dev/tty
+
+case "$group_id" in
+    ''|*[!0-9]*)
+        echo "Invalid group ID: must be numeric." >&2
+        exit 1
+        ;;
+esac
+
+rc-update add postgresql
+rc-service postgresql start
+
+sed -i -E "s/^#?listen_addresses = 'localhost'/listen_addresses = '*'/" /etc/postgresql/postgresql.conf
+sed -i -E "s/^#?ssl = off/ssl = off/" /etc/postgresql/postgresql.conf
+
+echo "host esd esd 10.0.${group_id}.1/32 scram-sha-256" >> /etc/postgresql/pg_hba.conf
+
+su - postgres -c "psql -c \"CREATE USER esd WITH ENCRYPTED PASSWORD 'workshop';\""
+su - postgres -c "psql -c \"CREATE DATABASE esd;\""
+su - postgres -c "psql -c \"GRANT ALL PRIVILEGES ON DATABASE esd TO esd;\""
+su - postgres -c "psql -d esd -c \"CREATE TABLE tenant (id integer);\""
+su - postgres -c "psql -d esd -c \"INSERT INTO tenant (id) VALUES (${group_id});\""
+
+rc-service postgresql restart
