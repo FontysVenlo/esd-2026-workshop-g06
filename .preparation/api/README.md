@@ -45,7 +45,7 @@ with the variable named on stderr and exit code 1.
 | `POSTGRES_PORT`       | no       | `5432`  | port of the server                       |
 | `POSTGRES_DATABASE`   | no       | `esd`   | database name                            |
 | `POSTGRES_USER`       | no       | `esd`   | user to log in as                        |
-| `POSTGRES_PASSWORD`   | no       | `esd`   | its password                             |
+| `POSTGRES_PASSWORD`   | no       | `workshop`   | its password                             |
 | `PORT`                | no       | `3000`  | port the server listens on               |
 
 `.env.example` documents the same values; `bun run` picks up a `.env` file in the
@@ -75,10 +75,7 @@ Docker Desktop already provides and elsewhere `docker buildx create` sets up:
 
 ```bash
 # one tag, both architectures, into a registry
-docker buildx build \
-  --platform linux/amd64,linux/arm64 \
-  -t registry.example.com/esd-api:latest \
-  --push .
+docker buildx build --platform linux/arm64 -t 10.0.0.2:5000/api:latest --push .
 ```
 
 `--push` is what a multi-architecture build needs: several architectures cannot be
@@ -86,13 +83,13 @@ kept in the local image list, so the result goes to a registry. To have one
 architecture in the local list instead, use `--load`:
 
 ```bash
-docker buildx build --platform linux/amd64 -t esd-api:latest --load .
+docker buildx build --platform linux/amd64 -t api:latest --load .
 ```
 
 Both entries of the manifest can be looked at afterwards:
 
 ```bash
-docker buildx imagetools inspect registry.example.com/esd-api:latest
+docker buildx imagetools inspect 10.0.0.2:5000/api:latest
 # Platform: linux/amd64
 # Platform: linux/arm64
 ```
@@ -110,7 +107,7 @@ docker run -d \
   --name esd-api \
   --env POSTGRES_HOST=10.0.0.5 \
   --publish 3000:3000 \
-  registry.example.com/esd-api:latest
+  10.0.0.2:5000/esd-api:latest
 
 curl http://127.0.0.1:3000/group   # -> {"group":10}
 ```

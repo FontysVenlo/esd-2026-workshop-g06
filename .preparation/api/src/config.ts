@@ -51,7 +51,7 @@ export function loadConfig(): Config {
     postgresPort: readPort("POSTGRES_PORT", 5432),
     postgresDatabase: readString("POSTGRES_DATABASE", "esd"),
     postgresUser: readString("POSTGRES_USER", "esd"),
-    postgresPassword: readString("POSTGRES_PASSWORD", "esd"),
+    postgresPassword: readString("POSTGRES_PASSWORD", "workshop"),
     port: readPort("PORT", 3000),
   }
 }

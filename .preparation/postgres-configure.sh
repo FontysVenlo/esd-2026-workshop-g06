@@ -21,8 +21,7 @@ rc-service postgresql start
 
 sed -i -E "s/^#?listen_addresses = 'localhost'/listen_addresses = '*'/" /etc/postgresql/postgresql.conf
 sed -i -E "s/^#?ssl = off/ssl = off/" /etc/postgresql/postgresql.conf
-
-echo "host esd esd 10.0.${group_id}.1/32 scram-sha-256" >> /etc/postgresql/pg_hba.conf
+sed -i "s|^# TYPE.*|host scp scp 10.0.${group_id}.1/32 scram-sha-256|" /etc/postgresql/pg_hba.conf
 
 su - postgres -c "psql -c \"CREATE USER esd WITH ENCRYPTED PASSWORD 'workshop';\""
 su - postgres -c "psql -c \"CREATE DATABASE esd;\""

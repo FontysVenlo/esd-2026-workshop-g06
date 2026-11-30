@@ -5,6 +5,8 @@ services:
       - db_only_net
     ports:
       - "10.1.0.${GROUP}:3000:3000"
+    environment:
+      POSTGRES_HOST: "10.0.${GROUP}.2"
 
 networks:
   db_only_net:
