@@ -1,5 +1,11 @@
 # ESD Workshop Proxmox - Enterprise Network Deployment
 
+This Document is **entirely carefully created by a human**. Please take your time to read the brief segments. **Follow instructions carefully!**
+
+Based on your experience, you may opt to use the ready-made commands or try to complete them by heart. This document is structured via **collapsible sections**. These include more information and help on achieving the objectives. 
+
+Sections labeled ***More information* contain non-essential advanced insight** about the parameters and their functionality. Feel free to read if you're interested.
+
 ## Case Description
 
 We are a company **hosting various different applications and projects**. These need to be **hosted on separate machines**, as required by GDPR. **Your Task** is to **deploy an application** in our existing infrastructure. The application consists of an **API** and a **Database**. \
