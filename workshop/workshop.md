@@ -82,9 +82,9 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 
 ![Create CT](/workshop/assets/dashboard/ct-create-1.png)
 
-- Hostname: **api-`<Student ID>`**
-- CT ID: **2`<Student ID>`**
-- Resource Pool: **student`<Student ID>`**
+- Hostname: **`api-<Student ID>`**
+- CT ID: **`2<Student ID>`**
+- Resource Pool: **`student<Student ID>`**
 - Password / Confirm password: *choose your own. remember it!*
 
 <details>
@@ -107,16 +107,16 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 
 ![Create CT](/workshop/assets/dashboard/ct-create-2.png)
 
-- Storage: **local**
-- Template: **alpine-3.24.tar.xz**
+- Storage: **`local`**
+- Template: **`alpine-3.24.tar.xz`**
 
 
 ---
 
 ![Create CT](/workshop/assets/dashboard/ct-create-3.png)
 
-- Storage: **big**
-- Disk size (GiB): **4**
+- Storage: **`big`**
+- Disk size (GiB): **`4`**
 
 <details>
 <summary> <i>More information</i> </summary>
@@ -130,7 +130,7 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 
 ![Create CT](/workshop/assets/dashboard/ct-create-4.png)
 
-- Cores: **1**
+- Cores: **`1`**
 
 
 <details>
@@ -144,8 +144,8 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 
 ![Create CT](/workshop/assets/dashboard/ct-create-5.png)
 
-- Memory (MiB): **1024**
-- Swap (MiB): **0**
+- Memory (MiB): **`1024`**
+- Swap (MiB): **`0`**
 
 
 <details>
@@ -160,9 +160,9 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 ##### Network
 ![Create CT](/workshop/assets/dashboard/ct-create-6.png)
 
-- Name: **intra0**
-- Bridge: **intranet**
-- IPv4/CIDR: **10.0.`<Student ID>`.1**
+- Name: **`intra0`**
+- Bridge: **`intranet`**
+- IPv4/CIDR: **`10.0.<Student ID>.1`**
 
 
 <details>
