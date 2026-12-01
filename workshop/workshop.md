@@ -162,7 +162,7 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 
 - Name: **`intra0`**
 - Bridge: **`intranet`**
-- IPv4/CIDR: **`10.0.<Student ID>.1`**
+- IPv4/CIDR: **`10.0.<Student ID>.1/16`** *(exception: Trim leading 0's here)*
 
 
 <details>
@@ -170,9 +170,49 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 
 - Name: Name of the network socket registered within the Container's Operating System.
 - Bridge: Network Bridge to connect this socket to.
+- VLAN Tag: VLANs can be used to divide networks into different sections with different permissions. The Tag is used to identify such a slice.
+- Firewall: Packets are routed through Proxmox's internal firewall.
 
 </details>
 
+
+##### DNS
+![DNS](/workshop/assets/dashboard/ct-create-7.png)
+
+*No adjustment needed*
+
+</details>
+
+
+<br>
+
+<details>
+<summary> <b>Objective:</b> Create a 2nd network interface for access to the 2nd network bridge not already attached. </summary>
+
+---
+
+![Create CT Network](/workshop/assets/dashboard/ct-create-network.png)
+
+- Name: **`ing0`**
+- Bridge: **`ingress`**
+- IPv4/CIDR: **`10.1.0.<Student ID>/24`** *(exception: Trim leading 0's here)*
+
+<details>
+<summary> <i>How do I get here?</i> </summary>
+
+![Create CT Network](/workshop/assets/dashboard/ct-create-network-aid.png)
+
+</details>
+
+<details>
+<summary> <i>More information</i> </summary>
+
+- Name: Name of the network socket registered within the Container's Operating System.
+- Bridge: Network Bridge to connect this socket to.
+- VLAN Tag: VLANs can be used to divide networks into different sections with different permissions. The Tag is used to identify such a slice.
+- Firewall: Packets are routed through Proxmox's internal firewall.
+
+</details>
 </details>
 
 
