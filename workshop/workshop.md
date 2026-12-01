@@ -220,6 +220,21 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 
 #### Software Setup of the API Container
 
+<details>
+<summary> <b>Objective:</b> Access the container's Console </summary>
+<img src="./assets/dashboard/ct-operate.png" />
+
+<ul>
+<li>When you select your container, you can choose to operate it by activating the <b>Console</b> Tab</li>
+<li>You may Start, Shutdown or Stop <i>(immediate Hard Reset)</i> the container via the controls up top</li>
+<li>When accessing the Console for the <b>first time</b>, you need to <b>login</b> with the <b>username: <code>root</code> and your chosen password.</b> When entering the password, there is no visual change; this is normal.</li>
+<li>If you encounter a <b>blank screen</b> within the Console, just <b>press Enter</b> once to trigger a new line to be rendered. <i>This is due to log streaming only returning newly rendered lines.</i></li>
+<li><b>Tip</b>: Use <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd> or <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd> to paste content from your clipboard.</li>
+</ul>
+</details>
+
+
+
 <details open>
 <summary> <b>Objective:</b> Add custom APK registry to the operating system </summary>
 
