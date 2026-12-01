@@ -63,13 +63,15 @@ apk add docker docker-cli-compose iptables
 rc-update add docker default
 service docker start
 
-export GROUP=1
+apk add iptables
+
+export STUDENT_ID=1
 
 # 1. Allow return traffic for incoming connections (10.1.0.x:3000) and DB replies
 iptables -I DOCKER-USER 1 -i br-dbonly ! -o br-dbonly -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 
 # 2. Allow container-initiated outbound traffic ONLY to Postgres at 10.0.x.2:5432
-iptables -I DOCKER-USER 2 -i br-dbonly ! -o br-dbonly -d 10.0.${GROUP}.2 -p tcp --dport 5432 -j ACCEPT
+iptables -I DOCKER-USER 2 -i br-dbonly ! -o br-dbonly -d 10.0.${STUDENT_ID}.2 -p tcp --dport 5432 -j ACCEPT
 
 # 3. Drop all other container-initiated outbound traffic
 iptables -I DOCKER-USER 3 -i br-dbonly ! -o br-dbonly -j DROP

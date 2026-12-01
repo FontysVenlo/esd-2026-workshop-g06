@@ -71,7 +71,6 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 
 ### Deploying the API 
 
-
 #### Creation of the API Container
 
 <details>
@@ -213,8 +212,85 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 </details>
 
 
+#### Software Setup of the API Container
+
+<details open>
+<summary> <b>Objective:</b> Add custom APK registry to the operating system </summary>
+
+```sh
+cat <<REPO > /etc/apk/repositories
+http://10.0.0.1/alpine/v3.24/main
+http://10.0.0.1/alpine/v3.24/community
+REPO
+```
+</details>
+
+
+<details>
+<summary> <b>Objective:</b> Download, install, configure, and start Docker </summary>
+
+```sh
+# Register Custom Docker Container Registry as allowed insecure (HTTP) registry
+mkdir -p /etc/docker
+echo '{"insecure-registries":["10.0.0.2:5000"]}' > /etc/docker/daemon.json
+
+# Install Docker and Docker Compose CLI
+apk add docker docker-cli-compose
+
+# Enable and start Docker Service (errors are normal!)
+rc-update add docker default
+service docker start
+```
+</details>
+
+> [!IMPORTANT]
+> Configure for the next step: run `export STUDENT_ID=xx`.\
+>*(replace `xx` with your `<Student ID>` without the leading 0!)*
 
 
 
+<details>
+<summary> <b>Objective:</b> Download, install, and configure iptables Firewall Rules </summary>
 
-## Software Setup of the API Container
+```sh
+# Install iptables
+apk add iptables
+
+# Rule 1. Allow return traffic for incoming connections (10.1.0.x:3000) and DB replies
+iptables -I DOCKER-USER 1 -i br-dbonly ! -o br-dbonly -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+
+# Rule 2. Allow container-initiated outbound traffic ONLY to Postgres at 10.0.x.2:5432
+iptables -I DOCKER-USER 2 -i br-dbonly ! -o br-dbonly -d 10.0.${STUDENT_ID}.2 -p tcp --dport 5432 -j ACCEPT
+
+# Rule 3. Drop all other container-initiated outbound traffic
+iptables -I DOCKER-USER 3 -i br-dbonly ! -o br-dbonly -j DROP
+
+# Rule 4. Block container from initiating connections to the host itself (allows docker-proxy replies)
+iptables -I INPUT 1 -i br-dbonly -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+iptables -I INPUT 2 -i br-dbonly -j DROP
+
+# Enable and start iptables
+rc-update add iptables 
+rc-service iptables save
+```
+</details>
+
+
+<details>
+<summary> <b>Objective:</b> Setup and start API Docker Compose Stack </summary>
+
+```sh
+# Download the docker-compose.yaml from the server
+wget http://10.0.0.1/docker-compose.yaml 
+
+# Login to the custom Docker Registry using username and password
+docker login 10.0.0.2:5000 -u esd -p 'workshop'
+
+# Start the Docker Compose Stack
+docker compose up -d
+```
+</details>
+
+### Deploying the Database
+
+#### Creation of the Database Virtual Machine
