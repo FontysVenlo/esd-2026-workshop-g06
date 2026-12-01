@@ -73,7 +73,10 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 ---
 
 > [!CAUTION]
-> When referencing `<Student ID>` in the following, please provide the **number at the end of your username, including the leading zero** (`student01` => `01`, `student22` => `22`)  
+> When referencing `<Student ID>` in the following, please provide the **number at the end of your username**.\
+> Either **_with_ the optional leading 0** (`student01` => `01`, `student22` => `22`)\
+> or **_without_ the optional leading 0** (`student01` => `1`, `student22` => `22`).\
+> Which is specified every time.
 
 ### Deploying the API 
 
@@ -87,9 +90,9 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 
 ![Create CT](/workshop/assets/dashboard/ct-create-1.png)
 
-- Hostname: **`api-<Student ID>`**
-- CT ID: **`2<Student ID>`**
-- Resource Pool: **`student<Student ID>`**
+- Hostname: **`api-<Student ID>`** *(with leading 0)*
+- CT ID: **`2<Student ID>`** *(with leading 0)*
+- Resource Pool: **`student<Student ID>`** *(with leading 0)*
 - Password / Confirm password: *choose your own. remember it!*
 
 <details>
@@ -167,7 +170,7 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 
 - Name: **`intra0`**
 - Bridge: **`intranet`**
-- IPv4/CIDR: **`10.0.<Student ID>.1/16`** *(exception: Trim leading 0's here)*
+- IPv4/CIDR: **`10.0.<Student ID>.1/16`** *(without leading 0)*
 
 
 <details>
@@ -197,7 +200,7 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 
 - Name: **`ing0`**
 - Bridge: **`ingress`**
-- IPv4/CIDR: **`10.1.0.<Student ID>/24`** *(exception: Trim leading 0's here)*
+- IPv4/CIDR: **`10.1.0.<Student ID>/24`** *(without leading 0)*
 
 <details>
 <summary> <i>How do I get here?</i> </summary>
@@ -260,7 +263,7 @@ echo '{"insecure-registries":["10.0.0.2:5000"]}' > /etc/docker/daemon.json
 # Install Docker and Docker Compose CLI
 apk add docker docker-cli-compose
 
-# Enable and start Docker Service (errors are normal!)
+# Enable and start Docker Service (some permission errors are normal due to LXC separation!)
 rc-update add docker default
 service docker start
 ```
@@ -268,7 +271,7 @@ service docker start
 
 > [!IMPORTANT]
 > Configure for the next step: run `export STUDENT_ID=xx`.\
->*(replace `xx` with your `<Student ID>` without the leading 0!)*
+>*(replace `xx` with your `<Student ID>` without leading 0)*
 
 
 
