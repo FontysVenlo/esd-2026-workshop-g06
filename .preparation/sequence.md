@@ -11,6 +11,7 @@ CT ID: 2<id>
 Nesting: Yes
 Unpriviledged: Yes
 Add to HA: No
+Pool: student<id>
 Password
 Confirm Password
 
@@ -93,7 +94,7 @@ docker compose up -d
 VM ID: 3<id>
 Name: db-<id>
 Add to HA: No
-Resource Pool: None
+Resource Pool: student<id>
 
 Use CD/DVD disc image file (iso)
 Storage: local
@@ -129,7 +130,7 @@ Memory: 2048MiB
 
 Bridge: intranet
 VLAN Tag: no VLAN
-Firewall: Yers
+Firewall: Yes
 Model: VirtIO (paravirtualized)
 MAC address: auto
 

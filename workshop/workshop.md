@@ -1,0 +1,183 @@
+# ESD Workshop Proxmox - Enterprise Network Deployment
+
+## Case Description
+
+We are a company **hosting various different applications and projects**. These need to be **hosted on separate machines**, as required by GDPR. **Your Task** is to **deploy an application** in our existing infrastructure. The application consists of an **API** and a **Database**. \
+- **The API** is just one **Docker container** for now, and supposed to be hosted via **Docker Compose**, as other containers need to be added in the future. For better performance and easy mounting to other volumes, this stack should be deployed in a **LXC (Linux Container)**. 
+- **The Database** needs to be deployed on another **Virtual Machine** per our contract.
+
+
+### Deployment Overview
+
+As described, this customer application contains these two parts:
+![ESD Topology](/workshop/assets/esd-topology-1.svg)
+
+
+This will sit in our infrastructure like this, behind our ingress proxy and gateway:
+![ESD Topology](/workshop/assets/esd-topology-2.svg)
+
+
+These parts all have separate following responsibilities:
+![ESD Topology](/workshop/assets/esd-topology-3.svg)
+
+
+These parts connect across different networks:
+![ESD Topology](/workshop/assets/esd-topology-4.svg)
+
+
+### Network Topology
+
+In terms of concrete IP addresses of the various hosts within the networks, here is an overview of the desired configuration:
+![ESD Network Topology](/workshop/assets/esd-network.svg)
+
+## Getting started Deploying
+
+You can access the Proxmox Dashboard [here](https://mac-studio.tail3a29b9.ts.net:10000/).
+
+Log in using the credentials provided to you.
+![Login Dialog](/workshop/assets/dashboard/login.png)
+
+> [!IMPORTANT]
+> Make sure to select the correct Realm: **Proxmox VE authentication server**
+
+![Subscription Warning](/workshop/assets/dashboard/subscription-warning.png)
+
+Don't be scared! **This warning is normal**. It just indicates we are using *Proxmox Community Edition* and not paying for the optional *Proxmox Enterprise Edition* for this workshop.
+
+---
+
+![Dashboard](/workshop/assets/dashboard/dashboard.png)
+
+You're in! Now you should be able to see the dashboard. It shows you **our Proxmox Datacenter**, with all of its **1 node**(s). 
+
+This node is our server we are working on. On there you can see **2 storages**:
+- **local**: for internal **Proxmox Host storage** (where Proxmox OS is installed). It also contains the **CT Template and VM ISO for the Alpine Linux Operating System**.
+- **big**: an external storage device for storing **application servers' virtual hard disks**.
+
+Finally, you see the **1 Resource Pool** you have access to. A dedicated **group that holds your VM's and CT's**, only you have access to.
+
+---
+
+![Node Dialog](/workshop/assets/dashboard/node-dialog.png)
+
+To create a resource, **right click on the pve node**, and select which resource you want to create.
+
+You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**. 
+
+---
+
+> [!CRITICAL]
+> When referencing `<Student ID>` in the following, please provide the **number at the end of your username, including the leading zero** (`student01` => `01`, `student22` => `22`)  
+
+### Deploying the API 
+
+
+#### Creation of the API Container
+
+<details>
+<summary> <b>Objective:</b> Create the Container for running the API stack within. </summary>
+
+
+---
+
+![Create CT](/workshop/assets/dashboard/ct-create-1.png)
+
+- Hostname: **api-`<Student ID>`**
+- CT ID: **2`<Student ID>`**
+- Resource Pool: **student`<Student ID>`**
+- Password / Confirm password: *choose your own. remember it!*
+
+<details>
+<summary> <i>More information</i> </summary>
+
+- Hostname: Both the name of the container in the dashboard, and the hostname of the OS.
+- CT ID: A positive integer globally unique identifier to this resource (VM/CT). Used in the CLI to name this specific resource.
+- Node: The node in the datacenter the container will live on.
+- Unprivileged container: If set to *no* (privileged), AppArmor protections are partially disabled. This allows the container to access the node's host system the container is running within. Used for when further privileges are necessary, e.g. when accessing PCIe Devices on the host.
+- Nesting: Allows containers to run further containers within it. In this case, it's needed, as we are running Docker containers within this Linux Container.
+- Add to HA: Add to the Proxmox High Availability Manager. This can be used for prioritizing and monitoring the container above others.
+- Resource Pool: A group of resources. Useful for grouping VMs/CTs when there are loads of them and manage their collective permissions (like in this workshop).
+- Password: The password that is set for the `root` user within the Container's Operating System.
+- SSH public key(s): For more secure access to a shell to the container without a password.
+
+</details>
+
+
+---
+
+![Create CT](/workshop/assets/dashboard/ct-create-2.png)
+
+- Storage: **local**
+- Template: **alpine-3.24.tar.xz**
+
+
+---
+
+![Create CT](/workshop/assets/dashboard/ct-create-3.png)
+
+- Storage: **big**
+- Disk size (GiB): **4**
+
+<details>
+<summary> <i>More information</i> </summary>
+
+- Storage: The storage device where to access the virtual hard disk for the container disk.
+- Disk size: Maximum allowed disk size for this virtual hard disk. The space is counted as allocated, but the virtual hard disk's file only grows, when actually written to.
+
+</details>
+
+---
+
+![Create CT](/workshop/assets/dashboard/ct-create-4.png)
+
+- Cores: **1**
+
+
+<details>
+<summary> <i>More information</i> </summary>
+
+- Cores: Maximum CPU cores that are allowed to be used sustained by this container. Cores are counted allocated, but only actually used when compute occurs. 
+
+</details>
+
+---
+
+![Create CT](/workshop/assets/dashboard/ct-create-5.png)
+
+- Memory (MiB): **1024**
+- Swap (MiB): **0**
+
+
+<details>
+<summary> <i>More information</i> </summary>
+
+- Memory: Maximum memory size that is allowed to be used by this container. Memory is counted allocated, but only actually used when allocated by the OS. 
+- Swap: Maximum disk size that is allowed to be used by this container. Disk size is counted allocated, but only actually used when allocated by the OS. Used to temporarily overflow memory into, when memory is full. Commonly disabled to limit concurrent Disk I/O Operations, like in this case.
+
+</details>
+
+
+##### Network
+![Create CT](/workshop/assets/dashboard/ct-create-6.png)
+
+- Name: **intra0**
+- Bridge: **intranet**
+- IPv4/CIDR: **10.0.`<Student ID>`.1**
+
+
+<details>
+<summary> <i>More information</i> </summary>
+
+- Name: Name of the network socket registered within the Container's Operating System.
+- Bridge: Network Bridge to connect this socket to.
+
+</details>
+
+</details>
+
+
+
+
+
+
+## Software Setup of the API Container
