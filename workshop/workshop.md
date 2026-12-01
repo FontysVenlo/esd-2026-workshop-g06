@@ -183,9 +183,6 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 
 </details>
 
-
-<br>
-
 <details>
 <summary> <b>Objective:</b> Create a 2nd network interface for access to the 2nd network bridge not already attached. </summary>
 
