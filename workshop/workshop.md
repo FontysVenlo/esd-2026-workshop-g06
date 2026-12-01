@@ -66,7 +66,7 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 
 ---
 
-> [!CRITICAL]
+> [!CAUTION]
 > When referencing `<Student ID>` in the following, please provide the **number at the end of your username, including the leading zero** (`student01` => `01`, `student22` => `22`)  
 
 ### Deploying the API 
