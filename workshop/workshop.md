@@ -54,13 +54,13 @@ Don't be scared! **This warning is normal**. It just indicates we are using *Pro
 
 ![Dashboard](/workshop/assets/dashboard/dashboard.png)
 
-You're in! Now you should be able to see the dashboard. It shows you **our Proxmox Datacenter**, with all of its **1 node**(s). 
+You're in! Now you should be able to see the dashboard. It shows you **our Proxmox Datacenter**, with all of its **1 node**(s) **`pve`**. 
 
 This node is our server we are working on. On there you can see **2 storages**:
-- **local**: for internal **Proxmox Host storage** (where Proxmox OS is installed). It also contains the **CT Template and VM ISO for the Alpine Linux Operating System**.
-- **big**: an external storage device for storing **application servers' virtual hard disks**.
+- **`local`**: for internal **Proxmox Host storage** (where Proxmox OS is installed). It also contains the **CT Template and VM ISO** for the Alpine Linux Operating System **for later user**.
+- **`big`**: an external storage device for storing **application servers' virtual hard disks**.
 
-Finally, you see the **1 Resource Pool** you have access to. A dedicated **group that holds your VM's and CT's**, only you have access to.
+Finally, you see the **1 Resource Pool** **`studentXX`** you have access to. A dedicated **group that holds your VM's and CT's**, only specific users have access to.
 
 ---
 
@@ -222,6 +222,8 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 
 <details open>
 <summary> <b>Objective:</b> Add custom APK registry to the operating system </summary>
+
+*Necessary, because the Container does not have direct internet access. Using a local registry to download packages instead.*
 
 ```sh
 cat <<REPO > /etc/apk/repositories
