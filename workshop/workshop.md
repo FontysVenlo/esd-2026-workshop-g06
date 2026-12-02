@@ -2,7 +2,7 @@
 
 This Document is **entirely carefully created by a human**. Please take your time to read the brief segments. **Follow instructions carefully!**
 
-Based on your experience, you may opt to use the ready-made commands or try to complete them by heart. This document is structured via **collapsible sections**. These include more information and help on achieving the objectives. 
+Based on your experience, you may opt to use the ready-made commands or try to complete them by heart. This document is structured via **collapsible sections**. These include more information and help on achieving the objectives. (Objectives **labeled `CUSTOM` are specific to this workshop and not generally applicable**. These need to be looked at even by the most experienced users.)
 
 Sections labeled ***More information* contain non-essential advanced insight** about the parameters and their functionality. Feel free to read if you're interested.
 
@@ -14,6 +14,11 @@ We are a company **hosting various different applications and projects**. These 
 
 
 ### Deployment Overview
+
+<details>
+<summary> <b>IMPORTANT CONTEXT/REFERENCE</b> Graphs with the desired architecture topology </summary>
+
+---
 
 As described, this customer application contains these two parts:
 ![ESD Topology](/workshop/assets/esd-topology-1.svg)
@@ -30,13 +35,31 @@ These parts all have separate following responsibilities:
 These parts connect across different networks:
 ![ESD Topology](/workshop/assets/esd-topology-4.svg)
 
+---
+
+</details>
+
 
 ### Network Topology
+
+<details>
+<summary> <b>IMPORTANT CONTEXT/REFERENCE</b> Graph showing the desired network topology </summary>
+
+---
 
 In terms of concrete IP addresses of the various hosts within the networks, here is an overview of the desired configuration:
 ![ESD Network Topology](/workshop/assets/esd-network.svg)
 
+---
+
+</details>
+
 ## Getting started Deploying
+
+<details>
+<summary> <b>Objective:</b> Log into the Proxmox Dashboard. </summary>
+
+---
 
 You can access the Proxmox Dashboard [here](https://mac-studio.tail3a29b9.ts.net:10000/).
 
@@ -72,6 +95,8 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 
 ---
 
+</details>
+
 > [!CAUTION]
 > When referencing `<Student ID>` in the following, please provide the **number at the end of your username**.\
 > Either **_with_ the optional leading 0** (`student01` => `01`, `student22` => `22`)\
@@ -80,7 +105,7 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 
 ### Deploying the API 
 
-#### Creation of the API Container
+#### Creation of the API Container (1/4)
 
 <details>
 <summary> <b>Objective:</b> Create the Container for running the API stack within. </summary>
@@ -138,7 +163,7 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 
 ![Create CT](/workshop/assets/dashboard/ct-create-4.png)
 
-- Cores: **`1`**
+*no adjustment is needed*
 
 
 <details>
@@ -218,13 +243,18 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 - Firewall: Packets are routed through Proxmox's internal firewall.
 
 </details>
+
+---
 </details>
 
 
-#### Software Setup of the API Container
+#### Software Setup of the API Container (2/4)
 
 <details>
 <summary> <b>Objective:</b> Access the container's Console </summary>
+
+---
+
 <img src="./assets/dashboard/ct-operate.png" />
 
 <ul>
@@ -238,8 +268,8 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 
 
 
-<details open>
-<summary> <b>Objective:</b> Add custom APK registry to the operating system </summary>
+<details>
+<summary> <code>CUSTOM</code> <b>Objective:</b> Add custom APK registry to the operating system </summary>
 
 *Necessary, because the Container does not have direct internet access. Using a local registry to download packages instead.*
 
@@ -251,9 +281,12 @@ REPO
 ```
 </details>
 
+---
 
 <details>
 <summary> <b>Objective:</b> Download, install, configure, and start Docker </summary>
+
+---
 
 ```sh
 # Register Custom Docker Container Registry as allowed insecure (HTTP) registry
@@ -267,16 +300,19 @@ apk add docker docker-cli-compose
 rc-update add docker default
 service docker start
 ```
+
+---
+
 </details>
 
 > [!IMPORTANT]
 > Configure for the next step: run `export STUDENT_ID=xx`.\
 >*(replace `xx` with your `<Student ID>` without leading 0)*
 
-
-
 <details>
 <summary> <b>Objective:</b> Download, install, and configure iptables Firewall Rules </summary>
+
+---
 
 ```sh
 # Install iptables
@@ -299,11 +335,16 @@ iptables -I INPUT 2 -i br-dbonly -j DROP
 rc-update add iptables 
 rc-service iptables save
 ```
+
+---
+
 </details>
 
 
 <details>
-<summary> <b>Objective:</b> Setup and start API Docker Compose Stack </summary>
+<summary> <code>CUSTOM</code> <b>Objective:</b> Setup and start API Docker Compose Stack </summary>
+
+---
 
 ```sh
 # Download the docker-compose.yaml from the server
@@ -315,8 +356,345 @@ docker login 10.0.0.2:5000 -u esd -p 'workshop'
 # Start the Docker Compose Stack
 docker compose up -d
 ```
+
+---
+
 </details>
 
 ### Deploying the Database
 
-#### Creation of the Database Virtual Machine
+#### Creation of the Database Virtual Machine (3/4)
+
+<details>
+<summary> <b>Objective:</b> Create the Virtual Machine for running the Database within. </summary>
+
+
+---
+
+![Create VM](/workshop/assets/dashboard/vm-create-1.png)
+
+- VM ID: **`3<Student ID>`** *(with leading 0)*
+- Name: **`db-<Student ID>`** *(with leading 0)*
+- Resource Pool: **`student<Student ID>`** *(with leading 0)*
+
+<details>
+<summary> <i>More information</i> </summary>
+
+- VM ID: A positive integer globally unique identifier to this resource (VM/CT). Used in the CLI to name this specific resource.
+- Name: Both the name of the virtual machine in the dashboard, and the hostname of the OS.
+- Node: The node in the datacenter the virtual machine will live on.
+- Add to HA: Add to the Proxmox High Availability Manager. This can be used for prioritizing and monitoring the machine above others.
+- Resource Pool: A group of resources. Useful for grouping VMs/CTs when there are loads of them and manage their collective permissions (like in this workshop).
+
+</details>
+
+
+---
+
+![Create VM](/workshop/assets/dashboard/vm-create-2.png)
+
+- Select **`Use CD/DVD disc image file (iso)`**
+- Storage: **`local`**
+- ISO image: **`alpine-standard-3.24.4-aarch64.iso`**
+
+<details>
+<summary> <i>More information</i> </summary>
+
+- ISO image: A virtual CD-ROM. Unlike the *CT Template* the API was created from, an ISO is a *live image*: it holds the installer that writes the Operating System onto the virtual hard disk itself.
+- Guest OS: Only a hint to Proxmox about which Operating System is expected, so it can choose fitting defaults for the emulated hardware. It has no effect whatsoever on the software running inside.
+
+</details>
+
+
+---
+
+![Create VM](/workshop/assets/dashboard/vm-create-3.png)
+
+- EFI Storage: **`big`**
+- Pre-Enroll keys: **`No`**
+
+<details>
+<summary> <i>More information</i> </summary>
+
+- Graphic card: The emulated display adapter of the machine. Only used to render the Console. For a server that is never looked at directly, the default is fine.
+- Machine: Which motherboard and chipset are emulated. The default is fine.
+- SCSI Controller: The storage controller the virtual hard disks hang off. *VirtIO* is paravirtualized, so the guest talks to the host directly instead of through a fully emulated controller, which is far faster. *single* uses one request queue, which is all a single core can fill anyway.
+- Qemu Agent: Installs Proxmox's guest daemon inside the OS, so the dashboard can read the machine's IP addresses and shut it down cleanly. Not used here.
+- BIOS: Older computers used the *BIOS*, modern ones use *UEFI*. **`OVMF`** is the virtualized UEFI firmware.
+- Add EFI Disk / EFI Storage: UEFI keeps its boot entries and signing keys on a small separate disk (~4MiB), which therefore needs a storage to live on as well.
+- Pre-Enroll keys: Fills the EFI disk with the vendor Secure Boot keys. We install our own unsigned Operating System, so Secure Boot stays off, because otherwise the boot will fail as they do not match the virtual hard disk by default.
+- Add TPM: A virtual Trusted Platform Module. Used to measure and seal secrets, e.g. for disk encryption. Not used here.
+
+</details>
+
+
+---
+
+![Create VM](/workshop/assets/dashboard/vm-create-4.png)
+
+- Storage: **`big`**
+- Disk size (GiB): **`4`**
+
+<details>
+<summary> <i>More information</i> </summary>
+
+- Bus/Device: Which controller and slot this disk is attached to. **`SCSI 0`** is the first disk on the VirtIO SCSI controller chosen before.
+- Storage: The storage device where to access the virtual hard disk for the machine disk.
+- Disk size: Maximum allowed disk size for this virtual hard disk. The space is counted as allocated, but the virtual hard disk's file only grows, when actually written to.
+- Cache: Whether the host may buffer writes before they reach the physical disk. **`No cache`** passes every write straight through, which is slower, but the Database needs its commits to actually be on disk.
+- Discard: Also known as TRIM. Reports blocks the OS freed back to the storage device, so thin provisioning can reclaim them. Left off here to keep the disk behaviour predictable.
+- I/O thread: Disk operations are handled on a separate thread on the host, so the machine's single CPU core never has to wait for the disk itself.
+
+</details>
+
+---
+
+![Create VM](/workshop/assets/dashboard/vm-create-5.png)
+
+*no adjustment needed*
+
+
+<details>
+<summary> <i>More information</i> </summary>
+
+- Sockets: Number of emulated physical CPUs. The OS sees Sockets × Cores cores in total.
+- Cores: Maximum CPU cores that are allowed to be used sustained by this machine. Cores are counted allocated, but only actually used when compute occurs. 
+
+</details>
+
+---
+
+![Create VM](/workshop/assets/dashboard/vm-create-6.png)
+
+- Memory (MiB): **`2048`**
+
+
+<details>
+<summary> <i>More information</i> </summary>
+
+- Memory: Memory size that is reserved for this machine. Unlike a container, which is only really given memory once it allocates it, a machine always holds on to the whole amount.
+- Balloon device (Advanced): If set below Memory, the host may take the unused part back and give it to other machines while this one is idle. We keep the Database's full amount reserved.
+
+</details>
+
+
+##### Network
+![Create VM](/workshop/assets/dashboard/vm-create-7.png)
+
+- Bridge: **`intranet`**
+
+
+<details>
+<summary> <i>More information</i> </summary>
+
+- Bridge: Network Bridge to connect this socket to. This is the only point where Proxmox is involved in the machine's networking. Everything about IP addresses is configured inside the Operating System.
+- VLAN Tag: VLANs can be used to divide networks into different sections with different permissions. The Tag is used to identify such a slice.
+- Firewall: Packets are routed through Proxmox's internal firewall.
+- Model: Which network card is emulated. VirtIO is paravirtualized and thus much faster than a fully emulated one.
+
+</details>
+
+---
+
+</details>
+
+#### Software Setup of the Database Virtual Machine (4/4)
+
+
+<details>
+<summary> <b>Objective:</b> Access the container's Console </summary>
+
+---
+
+<img src="./assets/dashboard/vm-operate.png" />
+
+<ul>
+<li>When you select your container, you can choose to operate it by activating the <b>Console</b> Tab</li>
+<li>You may Start, Shutdown or Stop <i>(immediate Hard Reset)</i> the container via the controls up top</li>
+<li>When accessing the Console for the <b>first time</b>, you need to <b>login</b> with the <b>username: <code>root</code>.</b>After installation, you will also be asked for the your chosen password, you specified during the installation process. When entering the password, there is no visual change; this is normal.</li>
+<li>Because this is a virtual screen, the ability to scale the output is limited. Pasting is also not possible.</li>
+<li>Other than the container, the system will display it's boot sequence alongside OS selection. Wait for it to complete.</li>
+<li>The screen saying "Display output is not active." is normal. Just wait a moment for the system to boot.</li>
+</ul>
+
+---
+
+</details>
+
+<details>
+<summary> <b>Objective:</b> Boot the Alpine Installer on the new machine </summary>
+
+---
+
+After booting and logging in, enter the command below to start installation. 
+
+<i>The default active keyboard layout is <code>en</code>, thus entering the <code>-</code> may need some other key pressed, depending on your keyboard layout. For <code>de-de</code> layouts, use <kbd>Shift</kbd> + <kbd>ß</kbd>.</i>
+![VM Console](/workshop/assets/dashboard/installation-start.png)
+
+```sh
+# Start the interactive Alpine Installer
+setup-alpine
+```
+---
+
+</details>
+
+<details>
+<summary> <b>Objective:</b> Install Alpine Linux onto the machine's disk </summary>
+
+---
+
+Work through the Interactive CLI Installer. <br>Answers are confirmed with <kbd>Enter<kbd>. To keep the suggested default in the square brackets (e.g. <code>[none]</code>), type nothing and confirm.<br><i>If you enter a wrong value, either use the specified abort option to go back or restart the installer. Exit via <kbd>Ctrl</kbd> + <kbd>C</kbd> / <kbd>Cmd</kbd> + <kbd>C</kbd></i>
+
+<ol>
+<li><b>Select keyboard layout: [none]</b> <i>Your keyboard layout's language (from list above); e.g. <code>us</code>, <code>nl</code>, <code>de</code></i></li>
+<li><b>Select variant (or 'abort')</b>: <i>Your keyboard layout's variant (from list above); e.g. <code>us</code>, <code>us-mac</code>, <code>nl</code>, <code>nl-mac</code>, <code>de</code>, <code>de-mac</code></i></li>
+<li><b>Enter system hostname (fully qualified form, e.g. 'foo.example.org') [localhost]</b>: <i><code>db-{Student ID}</code> (with leading 0)</i></li>
+<li><b>Available interfaces are: eth0.<br>Enter '?' for help on bridges, bonding and vlans.<br>Which one do you want to initialize? (or '?' or 'done') [eth0]</b>: <i>confirm</i></li>
+<li><b>IPv4 address for eth0? (or 'dhcp', 'none', '?') [dhcp]</b>: <i><code>10.0.{Student ID}.2</code> (without leading 0)</i></li>
+<li><b>Netmask? [24]</b>: <i><code>16</code></i></li>
+<li><b>Gateway? (or 'none') [none]</b>: <i>confirm</i></li>
+<li><b>IPv6 address for eth0? (or 'auto', 'dhcp', 'none', '?') [auto]</b>: <i><code>none</code></i></li>
+<li><b>Do you want to do any manual network configuration? (y/n) [n]</b>: <i>confirm</i></li>
+<li><b>DNS domain name? (e.g. 'bar.com')</b>: <i><code>local</code> or nothing</i></li>
+<li><b>DNS nameserver(s)?</b>: <i>confirm</i></li>
+<li><b>Changing password for root<br>New password:</b> : <i>choose your own. remember it! (when entering the password, there is no visual change; this is normal.)</i></li>
+<li><b>Retype password:</b>: <i>type the same password again. (when entering the password, there is no visual change; this is normal.)</i></li>
+<li><b>Which timezone are you in? (or '?' or 'none') [UTC]</b>: <i><code>Europe/Amsterdam</code> or <code>none</code></i></li>
+<li><b>HTTP/FTP proxy URL? (e.g. 'http://proxy:8080', or 'none') [none]</b>: <i>confirm</i></li>
+<li><b>Which NTP client to run? ('busybox', 'openntpd', 'chrony' or 'none') [busybox]</b>: <i><code>none</code></i></li>
+<li><b>Enter mirror number or URL: [1]</b>: <i><code>http://10.0.0.1/alpine/v3.24/main</code></i></li>
+<li><b>Setup a user? (enter a lower-case loginname, or 'no') [no]</b>: <i>confirm</i></li>
+<li><b>Which ssh server? ('openssh', 'dropbear' or 'none') [openssh]</b>: <i><code>none</code></i></li>
+<li><b>Which disk(s) would you like to use? (or '?' for help or 'none') [none]</b>: <i><code>sda</code></i></li>
+<li><b>How would you like to use it? ('sys', 'data', 'crypt', 'lvm' or '?' for help) [?]</b>: <i><code>sys</code></i></li>
+<li><b>WARNING: Erase the above disk(s) and continue? (y/n) [n]</b>: <i><code>y</code></i></li>
+</ol>
+
+If done correctly, you should see the message: <b>Installation is complete. Please reboot.</b><br>
+In that case, congrats! You have successfully installed Alpine Linux.
+
+<i>If you encounter any issues you don't know how to resolve, please raise your hand and ask for help.</i>
+
+---
+
+</details>
+
+
+
+<details>
+<summary> <b>Objective:</b> Boot the machine from its own disk and log in </summary>
+
+---
+
+If you see the message <b>Installation is complete. Please reboot.</b>, you may continue here.
+
+Type <code>reboot</code> to restart the machine and boot into the installed system.
+
+This will restart the machine and boot into the installed system. 
+<i>Should the machine return into the live Installer instead of the installed system, the CD-ROM might be still first in the boot order. Put the hard disk in front of it under **Machine → Options → Boot Order**, and restart the machine.</i>
+
+---
+
+![Login](./assets/dashboard/vm-login.png)
+
+On boot, you will be prompted to log in with the username `root` and the password you set during installation. <i>When entering the password, there is no visual change; this is normal.</i>
+
+---
+
+</details>
+
+
+<details>
+<summary> <code>CUSTOM</code> <b>Objective:</b> Add custom APK registry to the operating system </summary>
+
+---
+
+*Necessary, because the Virtual Machine does not have direct internet access. Using a local registry to download packages instead.*
+
+```sh
+# Add custom APK registry
+wget -qO- http://10.0.0.1/repo | sh
+```
+
+<details>
+<summary> <i>More information</i> </summary>
+The script fetched and executed runs the same commands as adding the repository for the API Container, but it is provided as a script to omit typing everything out.
+
+</details>
+
+---
+
+</details>
+
+
+<details>
+<summary> <b>Objective:</b> Download and install PostgreSQL </summary>
+
+---
+
+```sh
+# Install PostgreSQL
+apk add postgresql
+```
+</details>
+
+---
+
+<details>
+<summary> <code>CUSTOM</code> <b>Objective:</b> Configure and start the Database </summary>
+
+---
+
+```sh
+# Download and run the workshop's Database configuration
+wget -qO- http://10.0.0.1/postgres-configure | sh
+```
+
+---
+
+<details>
+<summary> <i>More information</i> </summary>
+
+---
+
+This script does these things in this order:
+
+- Enables and starts the PostgreSQL service
+- Sets `listen_addresses = '*'`: PostgreSQL only accepts connections from the machine itself by default. This makes it listen on its intranet address as well.
+- Sets `ssl = off`: Encrypted connections would need certificates that neither side has. This is fine for this workshop scenario.
+- Adds a rule to `pg_hba.conf`: PostgreSQL's own allow list, which sits on top of the network. Exactly one client is admitted: the API machine at `10.0.<Student ID>.1` *(without leading 0)*, checking its password with `scram-sha-256`.
+- Creates the user `esd` with the password `workshop`, the database `esd`, and grants that user full rights on it.
+- Creates the table `tenant` and inserts the single row holding your group id. This is the very row the API reads back later.
+- Restarts PostgreSQL, so the new configuration is loaded.
+
+</details>
+
+---
+
+</details>
+
+### Done
+
+<details>
+<summary> <b>Objective:</b> Verify the API and Database are working </summary
+
+---
+
+Well done! You have successfully deployed the application consisting of an API and a Database in our Proxmox infrastructure.<br> 
+You can check if everything is done correctly, by running the following command in the API Container's console:
+
+```sh
+# Install curl for making HTTP requests to the API
+apk add curl
+
+# Make a request to the API and check if it returns the expected result *(without leading 0)*
+curl http://10.1.0.<Student ID>:3000/group
+```
+
+If you see the response `{"group": <Student ID> }` *(without leading 0)*, everything is working as expected. Congratulations! <br>
+Your machine should now display as **SUCCESS** on the dashboard on the presentation screen.
+
+---
+
+</details>
