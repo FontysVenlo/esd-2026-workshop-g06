@@ -1,10 +1,10 @@
 # ESD Workshop Proxmox - Enterprise Network Deployment
 
-This Document is **entirely curated by a human**. Please take your time to read the brief segments. **Follow instructions carefully!**
+This document is **entirely human-curated**. Built to respect your time with dense, brief segments. Read closely and follow the instructions carefully.
 
-This document is structured via **collapsible sections**. Each includes generally all required information to achieve the specified objective without prior knowledge. 
+It is structured via **collapsible sections**. Each includes generally all required information to achieve the specified objective without prior knowledge. 
 
-You may choose to only use the ready-made commands, or to try to complete some objectives from first principles on your own. If you're unsure at any time, you can always go back to the provided solution. (Objectives **labeled `CUSTOM` are specific to this workshop and not generally applicable**. These need to be looked at even by the most experienced users.)
+You may choose to only use the ready-made commands, or to try and complete some objectives from first principles on your own. If you're unsure at any time, you can always go back to the provided solution. (Objectives **labeled `CUSTOM` are specific to this workshop and not generally applicable**. These need to be looked at even by the most experienced users.)
 
 Sub-sections labeled ***More information* contain non-essential advanced insight** about the parameters and their functionality. Feel free to read if you're interested.
 
