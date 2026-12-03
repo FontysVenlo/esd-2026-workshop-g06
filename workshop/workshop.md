@@ -1,16 +1,18 @@
 # ESD Workshop Proxmox - Enterprise Network Deployment
 
-This Document is **entirely carefully created by a human**. Please take your time to read the brief segments. **Follow instructions carefully!**
+This Document is **entirely curated by a human**. Please take your time to read the brief segments. **Follow instructions carefully!**
 
-Based on your experience, you may opt to use the ready-made commands or try to complete them by heart. This document is structured via **collapsible sections**. These include more information and help on achieving the objectives. (Objectives **labeled `CUSTOM` are specific to this workshop and not generally applicable**. These need to be looked at even by the most experienced users.)
+This document is structured via **collapsible sections**. Each includes generally all required information to achieve the specified objective without prior knowledge. 
 
-Sections labeled ***More information* contain non-essential advanced insight** about the parameters and their functionality. Feel free to read if you're interested.
+You may choose to only use the ready-made commands, or to try to complete some objectives from first principles on your own. If you're unsure at any time, you can always go back to the provided solution. (Objectives **labeled `CUSTOM` are specific to this workshop and not generally applicable**. These need to be looked at even by the most experienced users.)
+
+Sub-sections labeled ***More information* contain non-essential advanced insight** about the parameters and their functionality. Feel free to read if you're interested.
 
 ## Case Description
 
-We are a company **hosting various different applications and projects**. These need to be **hosted on separate machines**, as required by GDPR. **Your Task** is to **deploy an application** in our existing infrastructure. The application consists of an **API** and a **Database**. \
+We are a company **hosting various different applications and projects**. These need to be **hosted on separate operating system instances**, as required by GDPR. **Your Task** is to **deploy an application** in our existing infrastructure. The application consists of an **API** and a **Database**. \
 - **The API** is just one **Docker container** for now, and supposed to be hosted via **Docker Compose**, as other containers need to be added in the future. For better performance and easy mounting to other volumes, this stack should be deployed in a **LXC (Linux Container)**. 
-- **The Database** needs to be deployed on another **Virtual Machine** per our contract.
+- **The Database** needs to be deployed on a separate **Virtual Machine** per our contract.
 
 
 ### Deployment Overview
@@ -56,12 +58,13 @@ In terms of concrete IP addresses of the various hosts within the networks, here
 
 ## Getting started Deploying
 
+Start by accessing the Proxmox Dashboard [here](https://mac-studio.tail3a29b9.ts.net:10000/).
+
+
 <details>
 <summary> <b>Objective:</b> Log into the Proxmox Dashboard. </summary>
 
 ---
-
-You can access the Proxmox Dashboard [here](https://mac-studio.tail3a29b9.ts.net:10000/).
 
 Log in using the credentials provided to you.
 ![Login Dialog](/workshop/assets/dashboard/login.png)
@@ -163,7 +166,7 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 
 ![Create CT](/workshop/assets/dashboard/ct-create-4.png)
 
-*no adjustment is needed*
+*no adjustment needed*
 
 
 <details>
@@ -212,7 +215,7 @@ You can either create a **VM (Virtual Machine)** or a **CT (Linux Container)**.
 ##### DNS
 ![DNS](/workshop/assets/dashboard/ct-create-7.png)
 
-*No adjustment needed*
+*no adjustment needed*
 
 </details>
 
@@ -284,12 +287,12 @@ REPO
 ---
 
 <details>
-<summary> <b>Objective:</b> Download, install, configure, and start Docker </summary>
+<summary> <b>Objective:</b> Download and install Docker and Docker Compose. Configure Docker (mark registry as insecure). Start Docker.</summary>
 
 ---
 
 ```sh
-# Register Custom Docker Container Registry as allowed insecure (HTTP) registry
+# Register Custom Docker Container Registry as allowed insecure (HTTP) registry (if
 mkdir -p /etc/docker
 echo '{"insecure-registries":["10.0.0.2:5000"]}' > /etc/docker/daemon.json
 
@@ -310,7 +313,7 @@ service docker start
 >*(replace `xx` with your `<Student ID>` without leading 0)*
 
 <details>
-<summary> <b>Objective:</b> Download, install, and configure iptables Firewall Rules </summary>
+<summary> <b>Objective:</b> Download, install, and configure iptables Firewall Rules to allow only intended traffic </summary>
 
 ---
 
@@ -331,7 +334,7 @@ iptables -I DOCKER-USER 3 -i br-dbonly ! -o br-dbonly -j DROP
 iptables -I INPUT 1 -i br-dbonly -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 iptables -I INPUT 2 -i br-dbonly -j DROP
 
-# Enable and start iptables
+# Enable and save iptables configuration
 rc-update add iptables 
 rc-service iptables save
 ```
@@ -350,7 +353,7 @@ rc-service iptables save
 # Download the docker-compose.yaml from the server
 wget http://10.0.0.1/docker-compose.yaml 
 
-# Login to the custom Docker Registry using username and password
+# Login to the custom Docker Registry using username and password to be able to pull the image
 docker login 10.0.0.2:5000 -u esd -p 'workshop'
 
 # Start the Docker Compose Stack
@@ -674,7 +677,7 @@ This script does these things in this order:
 
 </details>
 
-### Done
+### Done.?
 
 <details>
 <summary> <b>Objective:</b> Verify the API and Database are working </summary
