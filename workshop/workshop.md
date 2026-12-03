@@ -10,7 +10,7 @@ Sub-sections labeled ***More information* contain non-essential advanced insight
 
 ## Case Description
 
-We are a company **hosting various different applications and projects**. These need to be **hosted on separate operating system instances**, as required by GDPR. **Your Task** is to **deploy an application** in our existing infrastructure. The application consists of an **API** and a **Database**. \
+We are a company **hosting various different applications and projects**. These need to be **hosted on separate operating system instances**, as required by GDPR. **Your Task** is to **deploy an application** in our existing infrastructure. The application consists of an **API** and a **Database**.
 - **The API** is just one **Docker container** for now, and supposed to be hosted via **Docker Compose**, as other containers need to be added in the future. For better performance and easy mounting to other volumes, this stack should be deployed in a **LXC (Linux Container)**. 
 - **The Database** needs to be deployed on a separate **Virtual Machine** per our contract.
 
